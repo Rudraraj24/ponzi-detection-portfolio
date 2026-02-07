@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponzi Detection System</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🔍 Ponzi Detection System</h1>
+            <p class="subtitle">On-Chain Fraud Detection Platform</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav>
+            <button class="nav-btn active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="nav-btn" onclick="showTab('analyze')">Analyze Wallet</button>
+            <button class="nav-btn" onclick="showTab('alerts')">Alerts</button>
+        </nav>
+
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Analyses</h3>
+                    <p class="stat-number" id="total-analyses">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Alerts</h3>
+                    <p class="stat-number alert" id="active-alerts">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>High Risk Detected</h3>
+                    <p class="stat-number danger" id="high-risk">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>System Status</h3>
+                    <p class="stat-number success" id="system-status">●</p>
+                </div>
+            </div>
+
+           <div class="card">
+                <h2>Recent Activity</h2>
+                <div id="recent-activity">
+                    <p class="text-muted">No recent activity</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Analyze Tab -->
+        <div id="analyze-tab" class="tab-content">
+            <div class="card">
+                <h2>Wallet Analysis</h2>
+                <form id="analyze-form">
+                    <div class="form-group">
+                        <label for="wallet-address">Wallet Address</label>
+                        <input 
+                            type="text" 
+                            id="wallet-address" 
+                            placeholder="0x..." 
+                            required
+                        >
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="advanced-analysis">
+                            Use Advanced Analysis
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Analyze</button>
+                </form>
+
+                <div id="analysis-loading" class="loading hidden">
+                    <p>🔍 Analyzing wallet...</p>
+                </div>
+
+                <div id="analysis-result" class="result hidden"></div>
+            </div>
+        </div>
+
+
+        <!-- Alerts Tab -->
+        <div id="alerts-tab" class="tab-content">
+            <div class="card">
+                <h2>Active Alerts</h2>
+                <div id="alerts-list">
+                    <p class="text-muted">No active alerts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+</body>
+</html>

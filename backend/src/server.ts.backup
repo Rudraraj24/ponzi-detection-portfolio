@@ -1,0 +1,268 @@
+
+import express, { Request, Response } from 'express';
+
+import dotenv from 'dotenv';
+
+import cors from 'cors';
+
+import blockchainService from './services/blockchainService';
+
+import detectionService from './services/detectionService';
+
+
+dotenv.config();
+
+
+const app = express();
+
+const PORT = process.env.PORT || 4000;
+
+
+// Middleware
+
+app.use(cors());
+
+app.use(express.json());
+
+
+// Health check endpoint
+
+app.get('/health', (req: Request, res: Response) => {
+
+  res.json({ 
+
+    status: 'OK', 
+
+    message: 'Ponzi Detection API is running',
+
+    timestamp: new Date().toISOString()
+
+  });
+
+});
+
+
+// API routes
+
+app.get('/api/v1/status', (req: Request, res: Response) => {
+
+  res.json({ 
+
+    service: 'Ponzi Detection System',
+
+    version: '1.0.0',
+
+    environment: process.env.NODE_ENV || 'development'
+
+  });
+
+});
+
+
+// Test blockchain connection
+
+app.get('/api/v1/blockchain/test', async (req: Request, res: Response) => {
+
+  try {
+
+    const isConnected = await blockchainService.testConnection();
+
+    const blockNumber = await blockchainService.getBlockNumber();
+
+
+    res.json({
+
+      success: isConnected,
+
+      currentBlock: blockNumber,
+
+      message: isConnected ? 'Blockchain connection successful' : 'Connection failed'
+
+    });
+
+  } catch (error: any) {
+
+    res.status(500).json({
+
+      success: false,
+
+      error: error.message
+
+    });
+
+  }
+
+});
+
+
+// Get wallet info
+
+app.get('/api/v1/wallet/:address', async (req: Request, res: Response) => {
+
+  try {
+
+    const address = req.params.address as string;
+
+
+    const balance = await blockchainService.getWalletBalance(address);
+
+    const txCount = await blockchainService.getTransactionCount(address);
+
+
+    const isContract = await blockchainService.isContract(address);
+
+
+    res.json({
+
+      address,
+
+      balance: `${balance} ETH`,
+
+      transactionCount: txCount,
+
+      isContract,
+
+      timestamp: new Date().toISOString()
+
+    });
+
+  } catch (error: any) {
+
+    res.status(500).json({
+
+      error: error.message
+
+    });
+
+  }
+
+});
+
+
+// Analyze wallet for Ponzi patterns
+
+app.get('/api/v1/analyze/:address', async (req: Request, res: Response) => {
+
+  try {
+
+    const address = req.params.address as string;
+
+    const result = await detectionService.analyzeWallet(address);
+
+
+    res.json({
+
+      success: true,
+
+      analysis: result,
+
+      timestamp: new Date().toISOString()
+
+    });
+
+  } catch (error: any) {
+
+    res.status(500).json({
+
+      success: false,
+
+      error: error.message
+
+    });
+
+  }
+
+});
+
+
+// Batch analyze multiple wallets
+
+app.post('/api/v1/analyze/batch', async (req: Request, res: Response) => {
+
+  try {
+
+    const { addresses } = req.body;
+
+
+    if (!addresses || !Array.isArray(addresses)) {
+
+      return res.status(400).json({
+
+        success: false,
+
+        error: 'addresses array is required'
+
+      });
+
+    }
+
+
+    const results = await detectionService.analyzeWallets(addresses);
+
+
+    res.json({
+
+      success: true,
+
+      count: results.length,
+
+      analyses: results,
+
+      timestamp: new Date().toISOString()
+
+    });
+
+  } catch (error: any) {
+
+    res.status(500).json({
+
+      success: false,
+
+      error: error.message
+
+    });
+
+  }
+
+});
+
+
+// Start server
+
+const startServer = async () => {
+
+  try {
+
+    console.log('🔗 Testing blockchain connection...');
+
+    await blockchainService.testConnection();
+
+
+    app.listen(PORT, () => {
+
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+
+      console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
+
+      console.log(`🔗 Blockchain: Connected to Ethereum`);
+
+      console.log(`🔍 Detection: Active`);
+
+    });
+
+  } catch (error) {
+
+    console.error('Failed to start server:', error);
+
+    process.exit(1);
+
+  }
+
+};
+
+
+startServer();
+
+
+export default app;
+
